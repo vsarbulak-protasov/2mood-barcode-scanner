@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Сканер 2MOOD</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+<style>body{font:16px -apple-system,sans-serif;background:#f5f3ef;color:#242320;margin:0;padding:24px}h1{font-size:26px}video{width:100%;max-height:58vh;background:#222;border-radius:16px;object-fit:cover}button{border:0;border-radius:12px;padding:16px;background:#222;color:white;font-size:16px;width:100%;margin-top:14px}input{box-sizing:border-box;width:100%;padding:15px;font-size:16px;border:1px solid #ccc;border-radius:12px;margin-top:12px}p{line-height:1.5}</style></head>
+<body><h1>Сканер 2MOOD</h1><p>Нажмите кнопку и наведите камеру на штрихкод товара.</p><video id="video" playsinline muted></video><p id="status">Камера выключена.</p><button id="start">Открыть камеру</button><input id="manual" inputmode="numeric" placeholder="Или введите штрихкод"><button id="send">Проверить штрихкод</button>
+<script>
+const tg=window.Telegram?.WebApp;tg?.ready();let reader;
+function result(code){if(!/^\d{8,14}$/.test(code)){document.querySelector('#status').textContent='Введите от 8 до 14 цифр штрихкода.';return}if(!tg?.sendData){document.querySelector('#status').textContent='Откройте сканер кнопкой в Telegram.';return}reader?.reset();tg.sendData(JSON.stringify({barcode:code}));}
+document.querySelector('#send').onclick=()=>result(document.querySelector('#manual').value.trim());
+document.querySelector('#start').onclick=async()=>{try{if(!window.ZXing)throw Error('library');reader?.reset();reader=new ZXing.BrowserMultiFormatReader();document.querySelector('#status').textContent='Наведите камеру на штрихкод.';await reader.decodeFromConstraints({video:{facingMode:{ideal:'environment'}},audio:false},'video',(v,e)=>{if(v)result(v.getText().trim())})}catch(e){document.querySelector('#status').textContent='Не удалось включить сканер. Проверьте доступ к камере и интернет, либо введите код вручную.'}};
+window.addEventListener('pagehide',()=>reader?.reset());
+</script></body></html>
+
